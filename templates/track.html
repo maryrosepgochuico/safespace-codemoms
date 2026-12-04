@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}SAFESpace — Track Case & Confidential Chat{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <a href="{{ url_for('home') }}" class="text-decoration-none small fw-semibold text-muted">
+          <i class="bi bi-arrow-left me-1"></i> Back to Support Hub
+        </a>
+        <h1 class="fw-bold mb-1 mt-1" style="font-size: 1.9rem;">Unified Track &amp; Confidential Chat</h1>
+        <p class="text-muted mb-0">
+          Monitor your incident report (<code>SS-</code>) or wellness referral (<code>MW-</code>) and message your assigned desk or counselor privately.
+        </p>
+      </div>
+      {% if current_user %}
+        <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+          <i class="bi bi-person-check text-primary me-1"></i> {{ current_user.full_name_or_username }}
+        </span>
+      {% else %}
+        <span class="badge rounded-pill px-3 py-2" style="background-color: #5B67A2; color: #fff;">
+          <i class="bi bi-incognito me-1"></i> Guest / Case PIN Access
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="row g-4 align-items-start">
+
+      <!-- =====================================================
+           LEFT COLUMN: CASE LOOKUP & MY CASES LIST
+           ===================================================== -->
+      <div class="col-lg-4">
+        <div class="lavender-card mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="bi bi-search text-primary me-2"></i>Look Up a Case
+          </h5>
+
+          <form action="{{ url_for('track') }}" method="POST">
+            <input type="hidden" name="action" value="lookup" />
+
+            <div class="mb-3">
+              <label for="case_code" class="form-label fw-semibold small">
+                Case ID <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control rounded-3 text-uppercase" id="case_code" name="case_code" value="{{ prefill_code or (active_case.case_code if active_case else '') }}" placeholder="e.g., SS-2026-8492 or MW-2026-3104" required />
+            </div>
+
+            {% if not current_user %}
+            <div class="mb-3">
+              <label for="pin" class="form-label fw-semibold small">
+                4-Digit PIN <span class="text-muted fw-normal">(Required for Guest cases)</span>
+              </label>
+              <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="form-control rounded-3" id="pin" name="pin" placeholder="••••" style="letter-spacing: 0.35rem;" />
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-lavender w-100">
+              <i class="bi bi-unlock me-1"></i> Open Case &amp; Chat
+            </button>
+          </form>
+        </div>
+
+        {% if current_user and user_cases %}
+        <!-- Registered User's Cases -->
+        <div class="lavender-card">
+          <h6 class="fw-bold mb-3">
+            <i class="bi bi-folder2-open text-primary me-2"></i>My Cases ({{ user_cases|length }})
+          </h6>
+          <div class="d-grid gap-2">
+            {% for item in user_cases %}
+            <a href="{{ url_for('track', case_code=item.case_code) }}" class="text-decoration-none p-3 rounded-3 border {% if active_case and active_case.case_code == item.case_code %}bg-white border-primary border-2{% else %}bg-white{% endif %}">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark small">{{ item.case_code }}</span>
+                <span class="badge rounded-pill" style="background-color: #5B67A2; color: #fff; font-size: 0.72rem;">
+                  {{ item.status }}
+                </span>
+              </div>
+              <div class="small text-muted mt-1">{{ item.label }}</div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- =====================================================
+           RIGHT COLUMN: STATUS STEPPER & CONFIDENTIAL CHAT
+           ===================================================== -->
+      <div class="col-lg-8">
+        {% if active_case %}
+
+          <!-- Case Summary & Status Stepper -->
+          <div class="lavender-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+              <div>
+                <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: #5B67A2; color: #fff;">
+                  {{ active_case.kind_label }}
+                </span>
+                <h3 class="fw-bold mb-1">Case ID: {{ active_case.case_code }}</h3>
+                <div class="small text-muted">
+                  <strong>Desk / Partner:</strong> {{ active_case.desk_or_partner }} &bull;
+                  <strong>Submitted:</strong> {{ active_case.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                </div>
+              </div>
+              <span class="badge rounded-pill bg-success px-3 py-2">
+                Status: {{ active_case.status }}
+              </span>
+            </div>
+
+            <!-- Stepper Progress -->
+            {% set steps = ['Submitted / Requested', 'Under Review', 'Action Taken', 'Resolved'] %}
+            <div class="row g-2 text-center mt-3 pt-3 border-top">
+              {% for step in steps %}
+              {% set is_done = loop.index0 < active_case.step_index %}
+              {% set is_current = loop.index0 == active_case.step_index %}
+              <div class="col-6 col-md-3">
+                <div class="p-2 rounded-3 border h-100 {% if is_current %}bg-white border-primary border-2 fw-bold{% elif is_done %}bg-white border-success text-success{% else %}bg-light text-muted{% endif %}">
+                  <div class="small">Step {{ loop.index }}</div>
+                  <div style="font-size: 0.82rem;">{{ step }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- Case Details Preview (Never shows private wellness journal note) -->
+            <div class="bg-white rounded-3 border p-3 mt-3 small">
+              <div class="fw-bold text-dark mb-1">{{ active_case.summary_title }}</div>
+              <p class="text-muted mb-0">{{ active_case.summary_detail }}</p>
+            </div>
+          </div>
+
+          <!-- Confidential Two-Way Chat Thread -->
+          <div class="lavender-card">
+            <h5 class="fw-bold mb-3">
+              <i class="bi bi-chat-heart-fill text-primary me-2"></i>Confidential Two-Way Thread
+            </h5>
+
+            <div class="bg-white rounded-4 border p-3 mb-3" style="max-height: 360px; overflow-y: auto;">
+              {% if chat_messages %}
+                {% for msg in chat_messages %}
+                {% set is_responder = (msg.sender_type == 'responder') %}
+                <div class="d-flex flex-column mb-3 {% if is_responder %}align-items-start{% else %}align-items-end{% endif %}">
+                  <div class="small text-muted mb-1 px-1">
+                    {% if is_responder %}
+                      <i class="bi bi-shield-check text-primary me-1"></i><strong>Assigned Desk / Partner</strong>
+                    {% else %}
+                      <strong>You</strong>
+                    {% endif %}
+                    &bull; {{ msg.sent_at.strftime('%b %d, %I:%M %p') }}
+                  </div>
+                  <div class="chat-bubble {% if is_responder %}chat-bubble-responder{% else %}chat-bubble-user{% endif %}">
+                    {{ msg.message_text }}
+                  </div>
+                </div>
+                {% endfor %}
+              {% else %}
+                <p class="text-muted small text-center my-4">No messages yet. Send a message below to start the conversation.</p>
+              {% endif %}
+            </div>
+
+            <!-- Send New Message Form -->
+            <form action="{{ url_for('track', case_code=active_case.case_code) }}" method="POST">
+              <input type="hidden" name="action" value="send_message" />
+              <input type="hidden" name="case_code" value="{{ active_case.case_code }}" />
+              <div class="input-group">
+                <input type="text" class="form-control rounded-start-3" name="message_text" placeholder="Write a confidential update or question..." required />
+                <button type="submit" class="btn btn-lavender rounded-end-3 px-4">
+                  <i class="bi bi-send-fill me-1"></i> Send
+                </button>
+              </div>
+            </form>
+          </div>
+
+        {% else %}
+          <!-- Empty / Prompt State Before Selecting a Verified Case -->
+          <div class="lavender-card text-center py-5">
+            <div class="brand-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.35rem;">
+              <i class="bi bi-chat-square-dots"></i>
+            </div>
+            <h4 class="fw-bold">Enter your Case ID to view status &amp; chat</h4>
+            <p class="text-muted mx-auto mb-0" style="max-width: 460px;">
+              Use your <strong>SS-</strong> incident Case ID or <strong>MW-</strong> wellness referral Case ID on the left together with your 4-digit PIN (or select a case from your signed-in account).
+            </p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

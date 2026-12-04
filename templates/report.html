@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}SAFESpace — Confidential Incident Report{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        {% if receipt %}
+        <!-- =====================================================
+             CASE RECEIPT SCREEN (Shown immediately after submission)
+             ===================================================== -->
+        <div class="lavender-card text-center p-4 p-md-5" data-aos="fade-up">
+          <div class="brand-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+
+          <span class="badge rounded-pill bg-success px-3 py-2 mb-2">
+            Confidential Report Submitted
+          </span>
+          <h2 class="fw-bold mb-2">Your incident has been safely logged.</h2>
+          <p class="text-muted mx-auto mb-4" style="max-width: 560px;">
+            Save your <strong>Case ID</strong>{% if receipt.is_guest %} and your <strong>4-digit PIN</strong>{% endif %} right now. You will need them to view status updates or message your assigned desk officer privately.
+          </p>
+
+          <!-- Case ID & PIN Box -->
+          <div class="bg-white rounded-4 border p-4 mx-auto mb-4" style="max-width: 480px; border-color: rgba(91,103,162,0.3) !important;">
+            <div class="small text-uppercase text-muted fw-bold mb-1">Your Unique Case ID</div>
+            <div class="display-6 fw-extrabold mb-3" style="color: #5B67A2; letter-spacing: 1px;">
+              {{ receipt.case_code }}
+            </div>
+
+            <div class="row g-2 text-start small border-top pt-3">
+              <div class="col-6">
+                <span class="text-muted d-block">Assigned Desk:</span>
+                <strong>{{ receipt.org_name }}</strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block">Identity Mode:</span>
+                <strong>{{ receipt.identity_label }}</strong>
+              </div>
+              {% if receipt.is_guest %}
+              <div class="col-12 mt-2 pt-2 border-top">
+                <span class="text-danger fw-semibold">
+                  <i class="bi bi-key-fill me-1"></i>Your 4-Digit PIN:
+                </span>
+                <span class="badge bg-dark fs-6 ms-1">{{ receipt.raw_pin }}</span>
+                <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                  For your security under RA 10173, we only store an encrypted hash of this PIN and cannot recover it if lost.
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Privacy-Safe Responder Alert Confirmation -->
+          <div class="alert alert-light border rounded-3 small text-start mx-auto mb-4" style="max-width: 580px;">
+            <i class="bi bi-bell-fill text-primary me-1"></i>
+            <strong>Privacy-Safe Desk Alert Sent:</strong> {{ receipt.alert_note }}
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ url_for('track', case_code=receipt.case_code) }}" class="btn btn-lavender">
+              <i class="bi bi-chat-dots me-2"></i>Track Case &amp; Open Chat
+            </a>
+            <a href="{{ url_for('home') }}" class="btn btn-lavender-outline">
+              Return to Support Hub
+            </a>
+          </div>
+        </div>
+
+        {% else %}
+        <!-- =====================================================
+             INCIDENT REPORT SUBMISSION FORM
+             ===================================================== -->
+        <div class="mb-4">
+          <a href="{{ url_for('home') }}" class="text-decoration-none small fw-semibold text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to Support Hub
+          </a>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+            <div>
+              <h1 class="fw-bold mb-1" style="font-size: 1.9rem;">Report an Incident</h1>
+              <p class="text-muted mb-0">
+                Protected reporting under <strong>RA 10627</strong> (Anti-Bullying Act) &amp; <strong>RA 11313</strong> (Safe Spaces Act).
+              </p>
+            </div>
+            {% if current_user %}
+              <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+                <i class="bi bi-person-check text-primary me-1"></i> Signed in as {{ current_user.full_name_or_username }}
+              </span>
+            {% else %}
+              <span class="badge rounded-pill px-3 py-2" style="background-color: #5B67A2; color: #fff;">
+                <i class="bi bi-incognito me-1"></i> Anonymous Guest Mode
+              </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <form action="{{ url_for('report') }}" method="POST" enctype="multipart/form-data" class="lavender-card">
+
+          <!-- SECTION 1: SECTOR & PARTNER ORGANIZATION -->
+          <h5 class="fw-bold mb-3">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">1</span>
+            Where should this report be routed?
+          </h5>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="sector" class="form-label fw-semibold small">
+                Sector <span class="text-danger">*</span>
+              </label>
+              <select class="form-select rounded-3" id="sector" name="sector" required onchange="updateSectorOptions()">
+                <option value="" selected disabled>Select sector...</option>
+                <option value="School">School / University</option>
+                <option value="Workplace">Workplace / Office</option>
+                <option value="Barangay">Barangay / Public Space</option>
+              </select>
+            </div>
+
+            <div class="col-md-8">
+              <label for="org_name" class="form-label fw-semibold small">
+                Partner Organization / Desk <span class="text-danger">*</span>
+              </label>
+              <select class="form-select rounded-3" id="org_name" name="org_name" required>
+                <option value="" selected disabled>Choose a sector first...</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="incident_type" class="form-label fw-semibold small">
+                Type of Incident <span class="text-danger">*</span>
+              </label>
+              <select class="form-select rounded-3" id="incident_type" name="incident_type" required>
+                <option value="" selected disabled>Choose a sector first...</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4" style="border-color: rgba(91,103,162,0.2);" />
+
+          <!-- SECTION 2: WHEN, WHERE, AND WHAT HAPPENED -->
+          <h5 class="fw-bold mb-3">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">2</span>
+            Incident Details
+          </h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="incident_when" class="form-label fw-semibold small">
+                When did this happen? <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control rounded-3" id="incident_when" name="incident_when" placeholder="e.g., Dec 4, 2026 around 2:30 PM (or ongoing since last week)" required />
+            </div>
+
+            <div class="col-md-6">
+              <label for="incident_where" class="form-label fw-semibold small">
+                Where did this happen? <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control rounded-3" id="incident_where" name="incident_where" placeholder="e.g., 3rd Floor Hallway, Messenger Group Chat, Purok 4" required />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="incident_what" class="form-label fw-semibold small">
+              What happened? <span class="text-danger">*</span>
+            </label>
+            <textarea class="form-control rounded-3" id="incident_what" name="incident_what" rows="5" placeholder="Describe what happened in your own words. Include names or descriptions of individuals involved if known." required></textarea>
+            <div class="form-text small">
+              Take your time. You do not need to assign a severity level—our trained desk officer will review and prioritize your report promptly.
+            </div>
+          </div>
+
+          <!-- SECTION 3: OPTIONAL EVIDENCE UPLOAD -->
+          <div class="mb-4 p-3 rounded-4 bg-white border">
+            <label for="evidence_files" class="form-label fw-semibold small mb-1">
+              <i class="bi bi-paperclip text-primary me-1"></i> Supporting Evidence <span class="text-muted fw-normal">(Optional)</span>
+            </label>
+            <input class="form-control form-control-sm rounded-3" type="file" id="evidence_files" name="evidence_files" multiple accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp3,.mp4" />
+            <div class="form-text small">
+              Accepted: Screenshots, photos, PDFs, documents, or audio/video clips (up to 10 MB total).
+            </div>
+          </div>
+
+          <hr class="my-4" style="border-color: rgba(91,103,162,0.2);" />
+
+          <!-- SECTION 4: PRIVACY & ACCESS CREDENTIALS -->
+          <h5 class="fw-bold mb-3">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">3</span>
+            Identity &amp; Case Tracking Security
+          </h5>
+
+          {% if current_user %}
+            <!-- Registered User Identity Options -->
+            <div class="bg-white p-3 rounded-4 border mb-4">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">Mask my name using my Protective Alias</div>
+                  <div class="small text-muted">
+                    {% if current_user.alias %}
+                      When enabled, the desk officer will only see <strong>{{ current_user.alias }}</strong> instead of <em>{{ current_user.full_name_or_username }}</em>.
+                    {% else %}
+                      You haven't set an alias yet. Your username (<strong>{{ current_user.full_name_or_username }}</strong>) will be shown to the desk officer.
+                    {% endif %}
+                  </div>
+                </div>
+                {% if current_user.alias %}
+                <div class="form-check form-switch fs-5">
+                  <input class="form-check-input" type="checkbox" role="switch" id="use_alias" name="use_alias" checked />
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          {% else %}
+            <!-- Guest Mode 4-Digit PIN Creation -->
+            <div class="bg-white p-4 rounded-4 border mb-4">
+              <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                  <label for="guest_pin" class="form-label fw-bold mb-1">
+                    Create a 4-Digit Case PIN <span class="text-danger">*</span>
+                  </label>
+                  <p class="small text-muted mb-0">
+                    Because you are reporting as an Anonymous Guest, you will use your generated <strong>Case ID + this 4-digit PIN</strong> to check replies and status updates.
+                  </p>
+                </div>
+                <div class="col-md-5">
+                  <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="form-control form-control-lg text-center fw-bold rounded-3" id="guest_pin" name="guest_pin" placeholder="••••" style="letter-spacing: 0.5rem;" required />
+                  <div class="form-text text-center small">Enter 4 numbers (e.g., 2489)</div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- RA 10173 Privacy Assurance -->
+          <div class="small text-muted mb-4">
+            <i class="bi bi-shield-lock-fill text-primary me-1"></i>
+            Under <strong>RA 10173</strong>, automated responder alerts contain <strong>only your Case ID and Desk Name</strong>—never your name, alias, or incident narrative.
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a href="{{ url_for('home') }}" class="btn btn-lavender-outline">Cancel</a>
+            <button type="submit" class="btn btn-lavender px-4">
+              <i class="bi bi-send-fill me-2"></i>Submit Confidential Report
+            </button>
+          </div>
+        </form>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Partner organizations and legally aligned incident categories per sector
+  const sectorData = {
+    "School": {
+      orgs: [
+        "Calamba City Science Integrated School — Child Protection Desk",
+        "Laguna State Polytechnic University — Guidance & Safe Spaces Office",
+        "Colegio de San Juan de Letran Calamba — Student Welfare Desk",
+        "DepEd Division of Calamba — Learner Rights & Protection Desk"
+      ],
+      types: [
+        "Physical Bullying (RA 10627)",
+        "Verbal / Social Bullying (RA 10627)",
+        "Cyberbullying / Online Harassment (RA 10627 & RA 11313)",
+        "Gender-Based Sexual Harassment in School (RA 11313)",
+        "Stalking / Unwanted Advances",
+        "Other School Safety Concern"
+      ]
+    },
+    "Workplace": {
+      orgs: [
+        "Calamba Premier Industrial Park — Employee Relations & Safe Spaces Desk",
+        "LGU Calamba Human Resource Management Office (HRMO) — CODI Desk",
+        "Carmelray Industrial Park Partner HR — Safe Spaces Committee",
+        "BPO & Corporate Partner — People & Ethics Safe Desk"
+      ],
+      types: [
+        "Unwelcome Sexual Advances / Remarks (RA 11313)",
+        "Hostile or Intimidating Work Environment (RA 11313)",
+        "Workplace Cyberharassment / Non-Consensual Messaging",
+        "Power-Based Coercion or Retaliation",
+        "Verbal Abuse / Workplace Bullying",
+        "Other Workplace Safe Spaces Violation"
+      ]
+    },
+    "Barangay": {
+      orgs: [
+        "Barangay Mapagong — VAWC & Safe Spaces Desk",
+        "Barangay Real — Katarungang Pambarangay & VAWC Desk",
+        "Barangay Canlubang — Gender & Development (GAD) Safe Desk",
+        "Barangay Halang — Community Protection & Safe Spaces Desk"
+      ],
+      types: [
+        "Catcalling / Wolf-Whistling / Unwanted Comments (RA 11313)",
+        "Public Space Stalking or Flashing (RA 11313)",
+        "Online Gender-Based Harassment / Doxxing (RA 11313)",
+        "Neighborhood Youth Bullying / Harassment",
+        "Domestic or Community Threat",
+        "Other Public Space Safety Concern"
+      ]
+    }
+  };
+
+  function updateSectorOptions() {
+    const sectorSelect = document.getElementById("sector");
+    const orgSelect = document.getElementById("org_name");
+    const typeSelect = document.getElementById("incident_type");
+    const chosen = sectorSelect.value;
+
+    orgSelect.innerHTML = '<option value="" selected disabled>Select partner organization / desk...</option>';
+    typeSelect.innerHTML = '<option value="" selected disabled>Select incident type...</option>';
+
+    if (sectorData[chosen]) {
+      sectorData[chosen].orgs.forEach(org => {
+        const opt = document.createElement("option");
+        opt.value = org;
+        opt.textContent = org;
+        orgSelect.appendChild(opt);
+      });
+
+      sectorData[chosen].types.forEach(type => {
+        const opt = document.createElement("option");
+        opt.value = type;
+        opt.textContent = type;
+        typeSelect.appendChild(opt);
+      });
+    }
+  }
+</script>
+{% endblock %}

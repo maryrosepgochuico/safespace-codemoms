@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}SAFESpace — Hybrid Support Hub{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <span class="pill-badge mb-2">
+          <i class="bi bi-shield-lock"></i> Hybrid Entry Hub
+        </span>
+        <h1 class="fw-bold mb-1" style="font-size: 2rem;">How would you like to proceed today?</h1>
+        <p class="text-muted mb-0">
+          Choose zero-registration <strong>Anonymous Guest Mode</strong> or sign in to a <strong>Registered Account</strong> to manage all your cases in one place.
+        </p>
+      </div>
+      <div>
+        <a href="{{ url_for('hotlines') }}" class="btn btn-lavender-outline">
+          <i class="bi bi-hospital me-1"></i> Hotlines &amp; Partner Professionals
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-stretch">
+
+      <!-- =====================================================
+           LEFT COLUMN: ANONYMOUS GUEST MODE (3-Option Menu)
+           ===================================================== -->
+      <div class="col-lg-6" id="guest-mode">
+        <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge rounded-pill px-3 py-2" style="background-color: #5B67A2; color: #fff;">
+                <i class="bi bi-incognito me-1"></i> Zero Personal Data Required
+              </span>
+              <span class="small text-muted fw-semibold">Guest Access</span>
+            </div>
+
+            <h3 class="fw-bold mb-2">Anonymous Guest Mode</h3>
+            <p class="text-muted small mb-4">
+              No name, email, or phone number required. When you submit a report or referral request, you will receive a unique <strong>Case ID</strong> and create a <strong>4-digit PIN</strong> to track updates privately.
+            </p>
+
+            <!-- 3-Option Guest Menu -->
+            <div class="d-grid gap-3">
+              <!-- Option 1: Report Incident -->
+              <a href="{{ url_for('report') }}" class="text-decoration-none">
+                <div class="p-3 rounded-4 bg-white border d-flex align-items-center justify-content-between" style="border-color: rgba(91,103,162,0.2) !important; transition: transform 0.15s ease;">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="brand-icon flex-shrink-0">
+                      <i class="bi bi-megaphone-fill"></i>
+                    </div>
+                    <div>
+                      <div class="fw-bold text-dark">1. Report an Incident</div>
+                      <div class="small text-muted">School, Workplace, or Barangay (RA 10627 &amp; RA 11313)</div>
+                    </div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+              </a>
+
+              <!-- Option 2: Wellness Check-In -->
+              <a href="{{ url_for('wellness') }}" class="text-decoration-none">
+                <div class="p-3 rounded-4 bg-white border d-flex align-items-center justify-content-between" style="border-color: rgba(91,103,162,0.2) !important;">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="brand-icon flex-shrink-0">
+                      <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                    <div>
+                      <div class="fw-bold text-dark">2. Wellness &amp; Mental Health Check-In</div>
+                      <div class="small text-muted">1–5 mood scale, private journal, or partner counselor referral</div>
+                    </div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+              </a>
+
+              <!-- Option 3: Track Case -->
+              <a href="{{ url_for('track') }}" class="text-decoration-none">
+                <div class="p-3 rounded-4 bg-white border d-flex align-items-center justify-content-between" style="border-color: rgba(91,103,162,0.2) !important;">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="brand-icon flex-shrink-0">
+                      <i class="bi bi-chat-square-text-fill"></i>
+                    </div>
+                    <div>
+                      <div class="fw-bold text-dark">3. Track Case &amp; Confidential Chat</div>
+                      <div class="small text-muted">Enter your Case ID (e.g., SS-2026-8492) + 4-digit PIN</div>
+                    </div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top small text-muted">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            <strong>Tip:</strong> Write down or screenshot your Case ID and 4-digit PIN—for your privacy, lost PINs cannot be recovered.
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           RIGHT COLUMN: REGISTERED ACCOUNT (Login / Register / Active Session)
+           ===================================================== -->
+      <div class="col-lg-6">
+        <div class="lavender-card h-100">
+
+          {% if current_user %}
+            <!-- ACTIVE LOGGED-IN REGISTERED VIEW -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge rounded-pill bg-success px-3 py-2">
+                <i class="bi bi-person-check-fill me-1"></i> Signed In
+              </span>
+              <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                Sign Out
+              </a>
+            </div>
+
+            <h3 class="fw-bold mb-1">Welcome back, {{ current_user.full_name_or_username }}!</h3>
+            <p class="text-muted small mb-4">
+              {% if current_user.alias %}
+                Protective Alias Active: <span class="badge bg-white text-dark border">{{ current_user.alias }}</span>
+              {% else %}
+                No alias set (your account username will be used unless you report as Guest).
+              {% endif %}
+            </p>
+
+            <div class="d-grid gap-3 mb-4">
+              <a href="{{ url_for('report') }}" class="btn btn-lavender text-start d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-plus-circle me-2"></i>Submit New Incident Report</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <a href="{{ url_for('wellness') }}" class="btn btn-lavender-outline text-start d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-emoji-smile me-2"></i>Log Wellness Check-In</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+              <a href="{{ url_for('track') }}" class="btn bg-white border text-dark fw-semibold text-start d-flex justify-content-between align-items-center py-2 px-3 rounded-3">
+                <span><i class="bi bi-folder2-open me-2 text-primary"></i>Open My Cases &amp; Messages</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+
+            <div class="p-3 rounded-3 bg-white border small text-muted">
+              <i class="bi bi-lock-fill text-primary me-1"></i>
+              Your personal wellness journal notes remain <strong>strictly private</strong> and are never visible to school, HR, or barangay administrators.
+            </div>
+
+          {% else %}
+            <!-- SIGN IN / CREATE ACCOUNT TABS -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+                <i class="bi bi-person-badge me-1 text-primary"></i> Optional Account
+              </span>
+              <span class="small text-muted fw-semibold">Alias Supported</span>
+            </div>
+
+            <h3 class="fw-bold mb-2">Registered Help-Seeker Account</h3>
+            <p class="text-muted small mb-3">
+              Save your case history under one login and optionally mask your identity using an alias like <code>@SilentHope24</code>.
+            </p>
+
+            <!-- Bootstrap Nav Pills -->
+            <ul class="nav nav-pills mb-3 gap-2" id="authTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-4 fw-semibold" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button" role="tab">
+                  Sign In
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-semibold" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button" role="tab">
+                  Create Account
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content" id="authTabsContent">
+              <!-- TAB 1: SIGN IN -->
+              <div class="tab-pane fade show active" id="login-pane" role="tabpanel">
+                <form action="{{ url_for('login') }}" method="POST" class="bg-white p-4 rounded-4 border">
+                  <div class="mb-3">
+                    <label for="login_identifier" class="form-label fw-semibold small">Username or Email</label>
+                    <input type="text" class="form-control rounded-3" id="login_identifier" name="identifier" placeholder="Enter your username or email" required />
+                  </div>
+                  <div class="mb-3">
+                    <label for="login_password" class="form-label fw-semibold small">Password</label>
+                    <input type="password" class="form-control rounded-3" id="login_password" name="password" placeholder="Enter your password" required />
+                  </div>
+                  <button type="submit" class="btn btn-lavender w-100">
+                    Sign In to SAFESpace
+                  </button>
+                </form>
+              </div>
+
+              <!-- TAB 2: CREATE ACCOUNT -->
+              <div class="tab-pane fade" id="register-pane" role="tabpanel">
+                <form action="{{ url_for('register') }}" method="POST" class="bg-white p-4 rounded-4 border">
+                  <div class="mb-3">
+                    <label for="full_name_or_username" class="form-label fw-semibold small">
+                      Full Name or Username <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control rounded-3" id="full_name_or_username" name="full_name_or_username" placeholder="e.g., Maria Santos or HopeSeeker" required />
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="alias" class="form-label fw-semibold small">
+                      Protective Alias <span class="text-muted fw-normal">(Optional)</span>
+                    </label>
+                    <input type="text" class="form-control rounded-3" id="alias" name="alias" placeholder="e.g., @SilentHope24" />
+                    <div class="form-text small">Can be shown instead of your real name when submitting reports.</div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                      <label for="email" class="form-label fw-semibold small">Email <span class="text-muted fw-normal">(Optional)</span></label>
+                      <input type="email" class="form-control rounded-3" id="email" name="email" placeholder="you@example.com" />
+                    </div>
+                    <div class="col-md-6">
+                      <label for="mobile" class="form-label fw-semibold small">Mobile <span class="text-muted fw-normal">(Optional)</span></label>
+                      <input type="text" class="form-control rounded-3" id="mobile" name="mobile" placeholder="09XX-XXX-XXXX" />
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="reg_password" class="form-label fw-semibold small">
+                      Password <span class="text-danger">*</span>
+                    </label>
+                    <input type="password" class="form-control rounded-3" id="reg_password" name="password" minlength="6" placeholder="Minimum 6 characters" required />
+                  </div>
+
+                  <!-- Mandatory RA 10173 Data Privacy Consent -->
+                  <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="consent_given" name="consent_given" required />
+                    <label class="form-check-label small text-muted" for="consent_given">
+                      I consent to the confidential processing of my account data in accordance with <strong>RA 10173 (Data Privacy Act of 2012)</strong> solely for support and case tracking. <span class="text-danger">*</span>
+                    </label>
+                  </div>
+
+                  <button type="submit" class="btn btn-lavender w-100">
+                    Create Protected Account
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

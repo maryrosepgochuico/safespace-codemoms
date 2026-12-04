@@ -1,0 +1,312 @@
+/* =========================================================
+   SAFESpace — Serene Lavender Design System
+   Colors:
+   Canvas: #F8F9FC | Cards/Sidebar: #ECEEF8 | Primary: #5B67A2
+   Text: #1F243A   | Quick Exit: #D64550    | SOS: #E9A84A
+   ========================================================= */
+
+:root {
+  --bg-canvas: #F8F9FC;
+  --bg-surface: #ECEEF8;
+  --primary-lavender: #5B67A2;
+  --primary-hover: #49548A;
+  --text-dark: #1F243A;
+  --text-muted: #5A607F;
+  --danger-exit: #D64550;
+  --danger-exit-hover: #B93540;
+  --warning-sos: #E9A84A;
+  --warning-sos-hover: #D49234;
+  --border-soft: rgba(91, 103, 162, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-dark);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* =========================================================
+   GLOBAL SAFETY NAVBAR (Persistent Quick Exit & SOS)
+   ========================================================= */
+.safespace-navbar {
+  background-color: rgba(248, 249, 252, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 0.75rem 0;
+  z-index: 1040;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--text-dark);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary-lavender), #7E89C2);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(91, 103, 162, 0.25);
+}
+
+.brand-mark span {
+  color: var(--primary-lavender);
+}
+
+.btn-sos {
+  background-color: var(--warning-sos);
+  color: #1F243A;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(233, 168, 74, 0.28);
+}
+
+.btn-sos:hover {
+  background-color: var(--warning-sos-hover);
+  color: #1F243A;
+  transform: translateY(-1px);
+}
+
+.btn-quick-exit {
+  background-color: var(--danger-exit);
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.9rem;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(214, 69, 80, 0.28);
+}
+
+.btn-quick-exit:hover {
+  background-color: var(--danger-exit-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   PRIMARY BUTTONS & SURFACES
+   ========================================================= */
+.btn-lavender {
+  background-color: var(--primary-lavender);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  padding: 0.8rem 1.6rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 18px rgba(91, 103, 162, 0.24);
+}
+
+.btn-lavender:hover {
+  background-color: var(--primary-hover);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(91, 103, 162, 0.32);
+}
+
+.btn-lavender-outline {
+  background-color: transparent;
+  color: var(--primary-lavender);
+  font-weight: 600;
+  border: 2px solid var(--primary-lavender);
+  border-radius: 12px;
+  padding: 0.72rem 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.btn-lavender-outline:hover {
+  background-color: var(--bg-surface);
+  color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.lavender-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 1.75rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lavender-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(31, 36, 58, 0.07);
+}
+
+/* =========================================================
+   HERO LANDING PAGE (16:9 Desktop-First)
+   ========================================================= */
+.hero-section {
+  position: relative;
+  padding: 4rem 0 5rem;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(91, 103, 162, 0.14), transparent 45%),
+    radial-gradient(circle at 10% 80%, rgba(233, 168, 74, 0.08), transparent 40%),
+    var(--bg-canvas);
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--bg-surface);
+  color: var(--primary-lavender);
+  border: 1px solid var(--border-soft);
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text-dark);
+}
+
+.hero-title .highlight {
+  color: var(--primary-lavender);
+}
+
+.hero-subtitle {
+  font-size: 1.12rem;
+  color: var(--text-muted);
+  max-width: 560px;
+}
+
+/* Sculptural Floral-Cube Hand Centerpiece */
+.sculpture-stage {
+  position: relative;
+  background: linear-gradient(145deg, #ECEEF8 0%, #E1E4F4 100%);
+  border: 1px solid rgba(91, 103, 162, 0.2);
+  border-radius: 28px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 50px rgba(31, 36, 58, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 410px;
+}
+
+.floating-sculpture {
+  animation: gentleFloat 5s ease-in-out infinite;
+  max-width: 290px;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.floating-chip {
+  position: absolute;
+  background: rgba(248, 249, 252, 0.95);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  box-shadow: 0 8px 20px rgba(31, 36, 58, 0.07);
+}
+
+.chip-top-left {
+  top: 22px;
+  left: 22px;
+}
+
+.chip-bottom-right {
+  bottom: 22px;
+  right: 22px;
+}
+
+/* Law Pills */
+.law-tag {
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+  color: var(--primary-lavender);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+}
+
+/* Footer */
+.safespace-footer {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* Auth Tab Pills */
+.nav-pills .nav-link {
+  color: var(--text-dark);
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--primary-lavender);
+  color: #ffffff;
+}
+
+/* Mood Tile Selection in /wellness */
+.btn-check:checked + .mood-tile {
+  background-color: var(--bg-surface) !important;
+  border: 2px solid var(--primary-lavender) !important;
+  box-shadow: 0 6px 16px rgba(91, 103, 162, 0.2);
+}
+
+/* Unified Chat Bubbles in /track */
+.chat-bubble {
+  max-width: 82%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+}
+
+.chat-bubble-responder {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  color: var(--text-dark);
+}
+
+.chat-bubble-user {
+  background-color: var(--primary-lavender);
+  color: #ffffff;
+}

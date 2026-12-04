@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}SAFESpace — 24/7 Hotlines & Partner Professionals{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <a href="{{ url_for('home') }}" class="text-decoration-none small fw-semibold text-muted">
+          <i class="bi bi-arrow-left me-1"></i> Back to Support Hub
+        </a>
+        <h1 class="fw-bold mb-1 mt-1" style="font-size: 1.9rem;">24/7 Hotlines &amp; Partner Professionals</h1>
+        <p class="text-muted mb-0">
+          Immediate crisis lines, clinical teleconsultation partners, and PRC-licensed counselors aligned with <strong>RA 11036</strong> &amp; <strong>RA 11313</strong>.
+        </p>
+      </div>
+      <div>
+        <a href="{{ url_for('wellness') }}" class="btn btn-lavender">
+          <i class="bi bi-heart-pulse me-1"></i> Start Wellness Check-In
+        </a>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         SECTION 1: 24/7 NATIONAL & LOCAL CRISIS HOTLINES
+         ===================================================== -->
+    <div class="mb-5">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-telephone-outbound-fill text-warning me-2"></i>24/7 Emergency &amp; Crisis Hotlines
+        </h4>
+        <span class="badge rounded-pill bg-danger px-3 py-2">Immediate Response</span>
+      </div>
+
+      <div class="row g-3">
+        <!-- National Emergency -->
+        <div class="col-md-6 col-lg-4">
+          <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-danger mb-2">Immediate Danger</span>
+              <h5 class="fw-bold">Philippine National Emergency</h5>
+              <p class="small text-muted">
+                For active physical threats, medical emergencies, or immediate rescue dispatch nationwide.
+              </p>
+            </div>
+            <div class="pt-2 border-top">
+              <a href="tel:911" class="btn btn-quick-exit w-100">
+                <i class="bi bi-telephone-fill me-1"></i> Call 911
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- NCMH Crisis Hotline -->
+        <div class="col-md-6 col-lg-4">
+          <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge mb-2" style="background-color: #5B67A2; color: #fff;">Mental Health (24/7)</span>
+              <h5 class="fw-bold">National Center for Mental Health (NCMH)</h5>
+              <p class="small text-muted">
+                Free, confidential 24/7 crisis counseling and emotional support for youth and adults.
+              </p>
+            </div>
+            <div class="pt-2 border-top small">
+              <div><strong>Luzon Landline:</strong> <a href="tel:1553" class="fw-bold text-decoration-none">1553</a></div>
+              <div><strong>Mobile (Globe/TM):</strong> <a href="tel:09178998727" class="fw-bold text-decoration-none">0917-899-8727</a></div>
+              <div><strong>Mobile (Smart/TNT):</strong> <a href="tel:09086392672" class="fw-bold text-decoration-none">0908-639-2672</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PNP Women & Children Protection -->
+        <div class="col-md-6 col-lg-4">
+          <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge mb-2" style="background-color: #5B67A2; color: #fff;">RA 11313 &amp; VAWC</span>
+              <h5 class="fw-bold">PNP Women &amp; Children Protection (Aling Pulis)</h5>
+              <p class="small text-muted">
+                24/7 law enforcement assistance for gender-based harassment, abuse, and domestic violence.
+              </p>
+            </div>
+            <div class="pt-2 border-top small">
+              <div><strong>24/7 Hotline 1:</strong> <a href="tel:09197777377" class="fw-bold text-decoration-none">0919-777-7377</a></div>
+              <div><strong>24/7 Hotline 2:</strong> <a href="tel:09667255961" class="fw-bold text-decoration-none">0966-725-5961</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PNP Anti-Cybercrime Group -->
+        <div class="col-md-6 col-lg-6">
+          <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-white text-dark border mb-2">Online Harassment &amp; Cyberbullying</span>
+              <h5 class="fw-bold">PNP Anti-Cybercrime Group (PNP-ACG)</h5>
+              <p class="small text-muted mb-0">
+                Assistance for non-consensual photo sharing, online sexual harassment (RA 11313), extortion, and cyberbullying.
+              </p>
+            </div>
+            <div class="pt-3 mt-3 border-top small">
+              <strong>Complaint Desk:</strong> <a href="tel:0284141560" class="fw-bold text-decoration-none">(02) 8414-1560</a> &bull;
+              <strong>Mobile:</strong> <a href="tel:09985988116" class="fw-bold text-decoration-none">0998-598-8116</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- DepEd Learner Rights -->
+        <div class="col-md-6 col-lg-6">
+          <div class="lavender-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-white text-dark border mb-2">RA 10627 School Bullying</span>
+              <h5 class="fw-bold">DepEd Learner Rights &amp; Protection Office</h5>
+              <p class="small text-muted mb-0">
+                National escalation desk when school-level bullying or child protection concerns require Department of Education intervention.
+              </p>
+            </div>
+            <div class="pt-3 mt-3 border-top small">
+              <strong>DepEd Hotline:</strong> <a href="tel:0286321372" class="fw-bold text-decoration-none">(02) 8632-1372</a> &bull;
+              <strong>Email:</strong> <span class="fw-semibold">weprotectlearners@deped.gov.ph</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         SECTION 2: VERIFIED TELECONSULTATION & CLINICAL PARTNERS
+         ===================================================== -->
+    <div class="mb-5">
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-hospital-fill text-primary me-2"></i>Clinical Teleconsultation &amp; Psychiatric Partners
+      </h4>
+      <p class="small text-muted mb-3">
+        Because SAFESpace does not issue medical diagnoses or prescriptions, connect directly with these accredited Philippine medical platforms for formal clinical care:
+      </p>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="bg-white rounded-4 border p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fw-bold fs-5 mb-1">KonsultaMD</div>
+              <span class="badge bg-light text-dark border mb-2">24/7 Telemedicine &amp; Mental Health</span>
+              <p class="small text-muted">
+                On-demand video or voice consultations with licensed Filipino psychologists and general physicians.
+              </p>
+            </div>
+            <a href="https://konsulta.md" target="_blank" rel="noopener noreferrer" class="btn btn-lavender-outline btn-sm mt-2">
+              Visit KonsultaMD <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="bg-white rounded-4 border p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fw-bold fs-5 mb-1">NowServing by SeriousMD</div>
+              <span class="badge bg-light text-dark border mb-2">PRC Psychiatrists &amp; Psychologists</span>
+              <p class="small text-muted">
+                Book scheduled online or clinic appointments with verified psychiatrists, therapists, and medical specialists.
+              </p>
+            </div>
+            <a href="https://nowserving.ph" target="_blank" rel="noopener noreferrer" class="btn btn-lavender-outline btn-sm mt-2">
+              Visit NowServing <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="bg-white rounded-4 border p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fw-bold fs-5 mb-1">UP-PGH Psychiatry OPD</div>
+              <span class="badge bg-light text-dark border mb-2">Public Tertiary Psychiatric Care</span>
+              <p class="small text-muted">
+                Free/subsidized outpatient psychiatric and psychological consultations via the UP Philippine General Hospital portal.
+              </p>
+            </div>
+            <a href="https://pghopd.up.edu.ph" target="_blank" rel="noopener noreferrer" class="btn btn-lavender-outline btn-sm mt-2">
+              Visit PGH OPD Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         SECTION 3: SAFESPACE PRC-LICENSED PARTNER COUNSELORS
+         ===================================================== -->
+    <div>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold mb-1">
+            <i class="bi bi-patch-check-fill text-success me-2"></i>SAFESpace PRC-Licensed Partner Professionals
+          </h4>
+          <p class="small text-muted mb-0">
+            Request a confidential <code>MW-2026-XXXX</code> chat referral with any partner counselor through our Wellness Check-In.
+          </p>
+        </div>
+        <a href="{{ url_for('wellness') }}" class="btn btn-lavender btn-sm">
+          Request Confidential Referral
+        </a>
+      </div>
+
+      <div class="row g-3">
+        {% if partner_pros %}
+          {% for pro in partner_pros %}
+          <div class="col-md-6 col-lg-4">
+            <div class="lavender-card h-100">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="brand-icon flex-shrink-0"><i class="bi bi-person-heart"></i></div>
+                <div>
+                  <div class="fw-bold">{{ pro.full_name }}</div>
+                  <div class="small text-primary fw-semibold">{{ pro.specialty_credentials or 'PRC-Licensed Counselor' }}</div>
+                </div>
+              </div>
+              <p class="small text-muted mb-3">
+                Affiliated Desk: <strong>{{ pro.assigned_org }}</strong>
+              </p>
+              <a href="{{ url_for('wellness') }}" class="btn btn-sm bg-white border rounded-pill px-3 fw-semibold">
+                Connect via Wellness Check-In &rarr;
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <!-- Default Directory Preview Cards -->
+          <div class="col-md-6">
+            <div class="lavender-card h-100">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="brand-icon flex-shrink-0"><i class="bi bi-person-heart"></i></div>
+                <div>
+                  <div class="fw-bold">Dr. Camille Reyes, RPsy</div>
+                  <div class="small text-primary fw-semibold">PRC-Licensed Psychologist &bull; Trauma &amp; Youth Support</div>
+                </div>
+              </div>
+              <p class="small text-muted mb-0">
+                Available for confidential <code>MW-</code> wellness check-in referrals inside SAFESpace.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="lavender-card h-100">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="brand-icon flex-shrink-0"><i class="bi bi-person-heart"></i></div>
+                <div>
+                  <div class="fw-bold">Mark Villanueva, RGC</div>
+                  <div class="small text-primary fw-semibold">PRC-Licensed Guidance Counselor &bull; School &amp; Workplace Stress</div>
+                </div>
+              </div>
+              <p class="small text-muted mb-0">
+                Available for confidential <code>MW-</code> wellness check-in referrals inside SAFESpace.
+              </p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

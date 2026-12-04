@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}SAFESpace — Wellness & Mental Health Check-In{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        {% if receipt %}
+        <!-- =====================================================
+             WELLNESS CHECK-IN / REFERRAL RECEIPT
+             ===================================================== -->
+        <div class="lavender-card text-center p-4 p-md-5" data-aos="fade-up">
+          <div class="brand-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+
+          <span class="badge rounded-pill bg-success px-3 py-2 mb-2">
+            {% if receipt.requested_referral %}
+              Partner Referral Requested
+            {% else %}
+              Private Wellness Check-In Saved
+            {% endif %}
+          </span>
+
+          <h2 class="fw-bold mb-2">Thank you for checking in with yourself today.</h2>
+          <p class="text-muted mx-auto mb-4" style="max-width: 560px;">
+            {{ receipt.support_message }}
+          </p>
+
+          {% if receipt.requested_referral %}
+          <!-- Referral Case ID & PIN Box -->
+          <div class="bg-white rounded-4 border p-4 mx-auto mb-4" style="max-width: 480px; border-color: rgba(91,103,162,0.3) !important;">
+            <div class="small text-uppercase text-muted fw-bold mb-1">Your Wellness Referral Case ID</div>
+            <div class="display-6 fw-extrabold mb-3" style="color: #5B67A2; letter-spacing: 1px;">
+              {{ receipt.case_code }}
+            </div>
+
+            <div class="row g-2 text-start small border-top pt-3">
+              <div class="col-6">
+                <span class="text-muted d-block">Matched Partner:</span>
+                <strong>{{ receipt.partner_label }}</strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block">Journal Privacy:</span>
+                <strong>100% Hidden from Staff</strong>
+              </div>
+              {% if receipt.is_guest %}
+              <div class="col-12 mt-2 pt-2 border-top">
+                <span class="text-danger fw-semibold">
+                  <i class="bi bi-key-fill me-1"></i>Your 4-Digit PIN:
+                </span>
+                <span class="badge bg-dark fs-6 ms-1">{{ receipt.raw_pin }}</span>
+                <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                  Save this Case ID and PIN to chat confidentially with your partner counselor in Track &amp; Chat.
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="alert alert-light border rounded-3 small text-start mx-auto mb-4" style="max-width: 580px;">
+            <i class="bi bi-bell-fill text-primary me-1"></i>
+            <strong>Privacy-Safe Alert Sent:</strong> {{ receipt.alert_note }}
+          </div>
+          {% endif %}
+
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            {% if receipt.requested_referral %}
+            <a href="{{ url_for('track', case_code=receipt.case_code) }}" class="btn btn-lavender">
+              <i class="bi bi-chat-dots me-2"></i>Open Confidential Counselor Chat
+            </a>
+            {% endif %}
+            <a href="{{ url_for('hotlines') }}" class="btn btn-lavender-outline">
+              Explore 24/7 Hotlines &amp; Teleconsults
+            </a>
+            <a href="{{ url_for('home') }}" class="btn bg-white border rounded-3 px-4 fw-semibold">
+              Back to Support Hub
+            </a>
+          </div>
+        </div>
+
+        {% else %}
+        <!-- =====================================================
+             WELLNESS CHECK-IN FORM
+             ===================================================== -->
+        <div class="mb-4">
+          <a href="{{ url_for('home') }}" class="text-decoration-none small fw-semibold text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to Support Hub
+          </a>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+            <div>
+              <h1 class="fw-bold mb-1" style="font-size: 1.9rem;">Wellness &amp; Mental Health Check-In</h1>
+              <p class="text-muted mb-0">
+                Guided self-reflection &amp; confidential partner routing aligned with <strong>RA 11036 (Mental Health Act)</strong>.
+              </p>
+            </div>
+            {% if current_user %}
+              <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+                <i class="bi bi-person-check text-primary me-1"></i> {{ current_user.full_name_or_username }}
+              </span>
+            {% else %}
+              <span class="badge rounded-pill px-3 py-2" style="background-color: #5B67A2; color: #fff;">
+                <i class="bi bi-incognito me-1"></i> Anonymous Guest Check-In
+              </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Clinical Boundary Banner -->
+        <div class="alert border-0 rounded-4 mb-4 d-flex align-items-start gap-3" style="background-color: #ECEEF8;">
+          <i class="bi bi-info-circle-fill fs-5 text-primary mt-1"></i>
+          <div class="small">
+            <strong>Non-Diagnostic Support Notice:</strong> This check-in helps you reflect on your stress levels and connect with a PRC-licensed partner counselor if desired. It does <strong>not</strong> provide medical diagnoses or replace emergency care. If you are in crisis, click <strong>SOS / Urgent Help</strong> at the top right or call <strong>NCMH 1553</strong>.
+          </div>
+        </div>
+
+        <form action="{{ url_for('wellness') }}" method="POST" class="lavender-card">
+
+          <!-- STEP 1: 1-5 MOOD & STRESS SCALE -->
+          <h5 class="fw-bold mb-1">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">1</span>
+            How are you feeling emotionally right now?
+          </h5>
+          <p class="small text-muted mb-3">Select the number from 1 to 5 that best reflects your current state.</p>
+
+          <div class="row g-2 mb-3">
+            {% set mood_options = [
+              (1, 'bi-emoji-tear', '1 — Overwhelmed', 'Very heavy stress or distress'),
+              (2, 'bi-emoji-frown', '2 — Struggling', 'Anxious, tense, or drained'),
+              (3, 'bi-emoji-neutral', '3 — Getting By', 'Managing, but carrying weight'),
+              (4, 'bi-emoji-smile', '4 — Steady', 'Mostly okay and supported'),
+              (5, 'bi-emoji-laughing', '5 — Calm & Grounded', 'Feeling safe and balanced')
+            ] %}
+            {% for score, icon, label, desc in mood_options %}
+            <div class="col-6 col-md">
+              <input type="radio" class="btn-check" name="mood_score" id="mood_{{ score }}" value="{{ score }}" required onchange="checkLowMood(this.value)" />
+              <label class="btn bg-white border w-100 h-100 p-3 rounded-4 text-center d-flex flex-column align-items-center justify-content-center mood-tile" for="mood_{{ score }}">
+                <i class="bi {{ icon }} fs-3 mb-1" style="color: #5B67A2;"></i>
+                <div class="fw-bold small text-dark">{{ label }}</div>
+                <div class="text-muted mt-1" style="font-size: 0.72rem;">{{ desc }}</div>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Gentle supportive prompt shown automatically if Mood 1 or 2 is clicked -->
+          <div id="lowMoodBanner" class="alert alert-warning border-0 rounded-3 small d-none mb-4">
+            <i class="bi bi-heart-fill text-danger me-1"></i>
+            <strong>You don't have to carry this alone.</strong> Consider enabling the <strong>Partner Counselor Referral</strong> below or calling the 24/7 NCMH Crisis Hotline at <strong>1553</strong>.
+          </div>
+
+          <hr class="my-4" style="border-color: rgba(91,103,162,0.2);" />
+
+          <!-- STEP 2: PLAIN-LANGUAGE EXPERIENCE CHECKBOXES -->
+          <h5 class="fw-bold mb-1">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">2</span>
+            What have you been experiencing lately? <span class="text-muted fw-normal fs-6">(Optional)</span>
+          </h5>
+          <p class="small text-muted mb-3">Choose any plain-language experiences that apply to you.</p>
+
+          <div class="row g-2 mb-4">
+            {% set concern_list = [
+              'Trouble sleeping, nightmares, or racing thoughts',
+              'Feeling unsafe, tense, or on edge at school or work',
+              'Emotional exhaustion, burnout, or loss of motivation',
+              'Feeling isolated or afraid to talk to family/peers',
+              'Difficulty concentrating on studies or daily tasks',
+              'Looking for safe guidance on next steps'
+            ] %}
+            {% for item in concern_list %}
+            <div class="col-md-6">
+              <div class="form-check bg-white p-3 rounded-3 border h-100">
+                <input class="form-check-input ms-0 me-2" type="checkbox" name="concerns" value="{{ item }}" id="concern_{{ loop.index }}" />
+                <label class="form-check-label small fw-medium text-dark" for="concern_{{ loop.index }}">
+                  {{ item }}
+                </label>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <hr class="my-4" style="border-color: rgba(91,103,162,0.2);" />
+
+          <!-- STEP 3: STRICTLY PRIVATE JOURNAL NOTE -->
+          <h5 class="fw-bold mb-1">
+            <span class="badge rounded-circle me-2" style="background-color: #5B67A2;">3</span>
+            Private Personal Journal Note <span class="text-muted fw-normal fs-6">(Optional)</span>
+          </h5>
+          <p class="small text-muted mb-2">
+            <i class="bi bi-eye-slash-fill text-primary me-1"></i>
+            <strong>Strictly Private:</strong> This note is never displayed to school, HR, or barangay administrators. Write freely to release what is on your mind.
+          </p>
+          <textarea class="form-control rounded-3 mb-4" name="journal_note" rows="4" placeholder="Write your personal thoughts here..."></textarea>
+
+          <hr class="my-4" style="border-color: rgba(91,103,162,0.2);" />
+
+          <!-- STEP 4: OPTIONAL PRC-LICENSED PARTNER REFERRAL -->
+          <div class="bg-white p-4 rounded-4 border mb-4">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="request_referral" name="request_referral" onchange="toggleReferralFields()" />
+              <label class="form-check-label fw-bold" for="request_referral">
+                Request a confidential chat referral with a PRC-Licensed Partner Professional
+              </label>
+            </div>
+            <p class="small text-muted mb-0">
+              Turn this on if you want a referral Case ID (<code>MW-2026-XXXX</code>) to message a verified psychologist, psychiatrist, or guidance counselor inside SAFESpace.
+            </p>
+
+            <!-- Expandable Referral Options -->
+            <div id="referralOptions" class="d-none mt-3 pt-3 border-top">
+              <div class="mb-3">
+                <label for="partner_id" class="form-label fw-semibold small">
+                  Preferred Partner Professional (Optional — or leave on Auto-Match)
+                </label>
+                <select class="form-select rounded-3" id="partner_id" name="partner_id">
+                  <option value="">Auto-Match Available PRC-Licensed Counselor</option>
+                  {% for pro in partner_pros %}
+                  <option value="{{ pro.responder_id }}">
+                    {{ pro.full_name }} — {{ pro.specialty_credentials or 'PRC-Licensed Partner' }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              {% if not current_user %}
+              <div class="row align-items-center g-3 bg-light p-3 rounded-3">
+                <div class="col-md-7">
+                  <label for="wellness_pin" class="form-label fw-bold small mb-1">
+                    Create a 4-Digit Referral PIN <span class="text-danger">*</span>
+                  </label>
+                  <p class="small text-muted mb-0">
+                    Needed alongside your <code>MW-</code> Case ID to open your confidential counselor chat in Guest Mode.
+                  </p>
+                </div>
+                <div class="col-md-5">
+                  <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="form-control text-center fw-bold rounded-3" id="wellness_pin" name="wellness_pin" placeholder="••••" style="letter-spacing: 0.4rem;" />
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a href="{{ url_for('home') }}" class="btn btn-lavender-outline">Cancel</a>
+            <button type="submit" class="btn btn-lavender px-4">
+              <i class="bi bi-check-circle me-2"></i>Save Wellness Check-In
+            </button>
+          </div>
+        </form>
+
+        {% if current_user and past_logs %}
+        <!-- =====================================================
+             REGISTERED USER'S PRIVATE WELLNESS HISTORY
+             ===================================================== -->
+        <div class="mt-5">
+          <h5 class="fw-bold mb-3">
+            <i class="bi bi-journal-lock text-primary me-2"></i>Your Private Check-In History
+          </h5>
+          <div class="d-grid gap-3">
+            {% for log in past_logs %}
+            <div class="lavender-card p-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <span class="badge rounded-pill" style="background-color: #5B67A2; color: #fff;">
+                    Mood Score: {{ log.mood_score }} / 5
+                  </span>
+                  {% if log.case_code %}
+                    <a href="{{ url_for('track', case_code=log.case_code) }}" class="badge bg-white text-dark border text-decoration-none ms-1">
+                      Referral ID: {{ log.case_code }} ({{ log.status }}) &rarr;
+                    </a>
+                  {% endif %}
+                </div>
+                <span class="small text-muted">{{ log.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+              </div>
+              {% if log.concerns %}
+                <div class="small text-dark mb-1"><strong>Experiences:</strong> {{ log.concerns }}</div>
+              {% endif %}
+              {% if log.journal_note %}
+                <div class="small bg-white p-2 rounded-3 border text-muted mt-2">
+                  <i class="bi bi-lock-fill me-1"></i><strong>Private Note:</strong> {{ log.journal_note }}
+                </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function checkLowMood(score) {
+    const banner = document.getElementById('lowMoodBanner');
+    if (Number(score) <= 2) {
+      banner.classList.remove('d-none');
+    } else {
+      banner.classList.add('d-none');
+    }
+  }
+
+  function toggleReferralFields() {
+    const toggle = document.getElementById('request_referral');
+    const options = document.getElementById('referralOptions');
+    const pinInput = document.getElementById('wellness_pin');
+
+    if (toggle.checked) {
+      options.classList.remove('d-none');
+      if (pinInput) pinInput.required = true;
+    } else {
+      options.classList.add('d-none');
+      if (pinInput) {
+        pinInput.required = false;
+        pinInput.value = '';
+      }
+    }
+  }
+</script>
+{% endblock %}
